@@ -63,6 +63,8 @@ python bot.py
 
 Свой id можно узнать, например, у [@userinfobot](https://t.me/userinfobot).
 
+Как разместить бота на хостинге, чтобы он работал круглосуточно, — пошагово в [DEPLOY.md](DEPLOY.md).
+
 Запуск в Docker:
 
 ```bash
