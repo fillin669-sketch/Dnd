@@ -30,6 +30,47 @@ python play.py --ai
 
 Параметры: `--model` (по умолчанию `claude-opus-5-5`), `--effort low|medium|high|xhigh|max` (по умолчанию `low`, чтобы мастер отвечал быстро), `--seed` (фиксирует кубики).
 
+## Telegram-бот
+
+1. Создайте бота у [@BotFather](https://t.me/BotFather) командой `/newbot` и скопируйте токен.
+2. Установите зависимости и запустите:
+
+```bash
+pip install -r requirements.txt
+export TELEGRAM_BOT_TOKEN=123456:ABC...
+export ANTHROPIC_API_KEY=...      # необязательно: включает мастера-ИИ
+python bot.py
+```
+
+3. Найдите своего бота в Telegram и отправьте `/start`.
+
+В боте игрок тоже пишет действия обычными сообщениями, без кнопок с вариантами. У каждого чата своя игра, и она автоматически сохраняется в `saves/bot/`, поэтому переживает перезапуск бота.
+
+Команды: `/new` (новая игра), `/status`, `/inventory`, `/hint`, `/help`, `/mode ai` или `/mode offline` (режим следующей игры).
+
+Настройки через переменные окружения:
+
+| Переменная | Что делает |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | токен бота (обязательно) |
+| `ANTHROPIC_API_KEY` | ключ Claude; без него работает только офлайн-приключение |
+| `DND_BOT_MODE` | режим новой игры: `ai` или `offline` (по умолчанию `ai`, если есть ключ) |
+| `TELEGRAM_AI_USERS` | id пользователей через запятую, которым доступен мастер-ИИ |
+| `DND_MODEL`, `DND_EFFORT` | модель и глубина размышлений мастера-ИИ |
+| `DND_BOT_DATA` | папка сохранений (по умолчанию `saves/bot`) |
+
+> **Важно:** каждый ход в режиме ИИ оплачивается с вашего баланса Claude API. Если бот публичный, задайте `TELEGRAM_AI_USERS`, иначе ИИ-мастер будет доступен всем, кто найдёт бота. Остальным достанется бесплатное офлайн-приключение.
+
+Свой id можно узнать, например, у [@userinfobot](https://t.me/userinfobot).
+
+Запуск в Docker:
+
+```bash
+docker build -t dnd-bot .
+docker run -d --restart=unless-stopped -e TELEGRAM_BOT_TOKEN=... -e ANTHROPIC_API_KEY=... \
+  -v dnd-saves:/app/saves dnd-bot
+```
+
 ## Два режима
 
 ### Офлайн: «Амулет Рассвета»
@@ -65,7 +106,10 @@ Claude ведёт игру как живой мастер: сам придумы
 ## Структура
 
 ```
-play.py                 точка входа
+play.py                 запуск в консоли
+bot.py                  запуск Telegram-бота
+dnd_game/telegram_bot.py  Telegram: команды, оформление сообщений
+dnd_game/sessions.py    игровые сессии по чатам и их сохранение
 dnd_game/cli.py         консольный интерфейс, создание героя
 dnd_game/parser.py      разбор свободного текста на действия
 dnd_game/engine.py      офлайн-движок: реакции на действия, бой, проверки
@@ -79,7 +123,7 @@ tests/                  тесты (pytest)
 ## Тесты
 
 ```bash
-pip install pytest
+pip install -r requirements.txt
 python -m pytest -q
 ```
 

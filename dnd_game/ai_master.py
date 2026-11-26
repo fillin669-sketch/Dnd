@@ -81,6 +81,30 @@ class AIGame:
         self.save_path = "saves/ai_save.json"
         self.pending_note = ""
 
+    # ------------------------------------------------------------------ сохранение
+    def to_dict(self) -> dict:
+        return {"player": self.player, "location": self.location, "messages": self.messages,
+                "model": self.model, "effort": self.effort, "over": self.over, "pending_note": self.pending_note}
+
+    @classmethod
+    def from_dict(cls, data: dict, client=None) -> "AIGame":
+        game = cls.__new__(cls)
+        if client is None:
+            import anthropic
+            client = anthropic.Anthropic()
+        game.client = client
+        game.rng = random.Random()
+        game.model = data.get("model", "claude-opus-5-5")
+        game.effort = data.get("effort", "low")
+        game.player = data["player"]
+        game.location = data.get("location", "")
+        game.messages = data.get("messages", [])
+        game.over = data.get("over", False)
+        game.pending_note = data.get("pending_note", "")
+        game.quit_requested = False
+        game.save_path = "saves/ai_save.json"
+        return game
+
     # ------------------------------------------------------------------ лист персонажа
     def sheet(self) -> str:
         p = self.player

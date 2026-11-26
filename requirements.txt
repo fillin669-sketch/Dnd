@@ -1,2 +1,3 @@
+python-telegram-bot>=21,<23  # Telegram-бот
 anthropic>=2.0  # нужен только для режима мастера-ИИ
 pytest  # для тестов
